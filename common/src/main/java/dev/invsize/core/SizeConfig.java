@@ -12,8 +12,8 @@ public record SizeConfig(
         boolean showLockedSlots) {
 
     public static SizeConfig defaults() {
-        return new SizeConfig(Mode.COMBINED, 3, 9, 9, 12,
-                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false);
+        return new SizeConfig(Mode.COMBINED, 3, 6, 6, 9,
+                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, true);
     }
 
     public boolean allowsRules() {

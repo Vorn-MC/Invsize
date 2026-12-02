@@ -69,6 +69,15 @@ class RuleSetTest {
     }
 
     @Test
+    void acceptsSingleRuleFile() {
+        RuleSet rules = RuleSet.parse("""
+                {"id": "solo", "rows": 1, "when": {"type": "custom", "flag": "x"}}
+                """);
+        assertEquals(1, rules.rules().size());
+        assertEquals("solo", rules.rules().get(0).id());
+    }
+
+    @Test
     void acceptsObjectWrapper() {
         RuleSet rules = RuleSet.parse("""
                 {"rules": [{"id": "a", "rows": 1, "when": {"type": "custom", "flag": "x"}}]}

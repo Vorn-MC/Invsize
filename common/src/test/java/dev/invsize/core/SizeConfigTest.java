@@ -13,8 +13,8 @@ class SizeConfigTest {
     void defaultsAreValid() {
         SizeConfig config = SizeConfig.defaults();
         assertEquals(3, config.baseRows());
-        assertEquals(9, config.maxRows());
-        assertEquals(90, config.maxSlots());
+        assertEquals(6, config.maxRows());
+        assertEquals(63, config.maxSlots());
         assertEquals(SizeConfig.defaults(), config.validated());
     }
 

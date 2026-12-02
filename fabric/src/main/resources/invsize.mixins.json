@@ -10,7 +10,9 @@
     "SlotMixin"
   ],
   "client": [
-    "InventoryScreenMixin"
+    "ContainerScreenAccess",
+    "InventoryScreenMixin",
+    "ScreenAccess"
   ],
   "injectors": {
     "defaultRequire": 1

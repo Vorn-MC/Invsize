@@ -69,6 +69,9 @@ public final class RuleSet {
             array = root.getAsJsonArray();
         } else if (root.isJsonObject() && root.getAsJsonObject().has("rules")) {
             array = root.getAsJsonObject().getAsJsonArray("rules");
+        } else if (root.isJsonObject() && root.getAsJsonObject().has("when")) {
+            SizeRule single = parseRule(root.getAsJsonObject(), 0);
+            return single == null ? empty() : new RuleSet(List.of(single));
         } else {
             return empty();
         }

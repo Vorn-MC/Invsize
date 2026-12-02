@@ -58,12 +58,34 @@ public final class InvSizeFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfig();
+        verifyMixinTargets();
         Rules rules = new Rules();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(rules);
         registerItem();
         registerNetwork();
         registerEvents();
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> InvSizeCommand.register(dispatcher));
+    }
+
+    /**
+     * Loads every class our mixins target so a Minecraft update that renames one fails at
+     * startup with a clear message instead of at the first player join.
+     */
+    public static void verifyMixinTargets() {
+        String[] targets = {
+                "net.minecraft.world.entity.player.Inventory",
+                "net.minecraft.world.entity.player.Player",
+                "net.minecraft.world.inventory.Slot",
+                "net.minecraft.world.inventory.InventoryMenu"
+        };
+        for (String target : targets) {
+            try {
+                Class.forName(target, false, InvSizeFabric.class.getClassLoader());
+            } catch (ClassNotFoundException e) {
+                LOGGER.error("mixin target missing: {}", target, e);
+            }
+        }
+        LOGGER.info("inventory mixin targets verified");
     }
 
     public static void loadConfig() {

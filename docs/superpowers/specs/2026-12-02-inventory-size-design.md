@@ -180,9 +180,9 @@ Un fichier unique, côté serveur, lisible et commenté : `config/inventorysize.
 {
   "mode": "combined",
   "baseRows": 3,
-  "maxRows": 9,
-  "warnRows": 9,
-  "loudWarnRows": 12,
+  "maxRows": 6,
+  "warnRows": 6,
+  "loudWarnRows": 9,
   "shrinkPolicy": "transfer_then_drop",
   "expansionItemRows": 1,
   "allowScrollableGui": true
@@ -195,8 +195,10 @@ Un fichier unique, côté serveur, lisible et commenté : `config/inventorysize.
 - `shrinkPolicy` : `transfer_then_drop` (défaut), `drop_only`, `refuse_shrink`.
 - `allowScrollableGui` : autorise le défilement au-delà de la hauteur d'écran.
 
-Le client reçoit la config dont il a besoin (seuils, `maxRows`, politique d'affichage)
-au login ; il ne lit pas le fichier.
+Le client lit son propre fichier pour connaître `maxRows` avant la création du joueur,
+car le nombre de slots du menu est figé à ce moment-là. Un paquet de poignée de main
+vérifie au login que client et serveur ont le même `maxRows` et déconnecte sinon avec un
+message explicite. Les valeurs d'exécution (lignes débloquées) arrivent ensuite par paquet.
 
 ### Règles d'avancement (données)
 
@@ -354,3 +356,29 @@ Ordre de mise en œuvre, pour que la référence soit jouable tôt :
 - Le nom du paquet de synchronisation et la règle de compatibilité si client et serveur
   n'ont pas la même version du mod (proposition : refuser la connexion avec un message
   explicite plutôt que laisser diverger).
+
+
+## État de l'implémentation (2026-12-02)
+
+Livré :
+
+- `common/` — cœur sans Minecraft, 31 tests unitaires.
+- `shared/` — mixins `Inventory`, `Slot`, `InventoryMenu`, `InventoryScreen`, accès
+  à l'état du joueur.
+- `fabric/` et `forge/` — bootstrap, synchronisation, commandes, item, API.
+- Vérifié : les deux loaders démarrent un serveur dédié, les mixins s'appliquent, la
+  config se crée. Non vérifié : rendu graphique (pas de client dans l'environnement).
+
+Écarts assumés par rapport au design :
+
+1. **Mise en page fixe à `maxRows`.** `Slot.x/y` sont `final` en 1.20.1 ; plutôt que de
+   les rendre mutables, l'écran est toujours dimensionné pour `maxRows` et les lignes
+   non gagnées sont grisées. `showLockedSlots` passe donc à `true` par défaut : sans
+   cela, la place réservée serait vide.
+2. **`quickMoveStack` non réécrit.** Le shift-click vanilla ne cible que les 36 slots
+   d'origine. Les items des lignes supplémentaires restent déplaçables à la main. Le
+   faire proprement demande de réécrire la méthode par version ; reporté.
+3. **Tous les écrans de conteneur non traités.** Lot 1 = écran d'inventaire seul. Les
+   autres menus affichent les 36 slots vanilla, sans perte d'items.
+4. **`maxRows` par défaut à 6** (+3 lignes), `warnRows` 6, `loudWarnRows` 9, conformément
+   aux seuils demandés.

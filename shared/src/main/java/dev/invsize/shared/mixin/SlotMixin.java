@@ -6,22 +6,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Slot.class)
 public abstract class SlotMixin {
-
-    @Shadow
-    @Final
-    public Container container;
-
-    @Shadow
-    public abstract int getContainerSlot();
 
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
     private void invsize$mayPlace(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
@@ -45,8 +36,10 @@ public abstract class SlotMixin {
     }
 
     private boolean invsize$locked() {
+        Slot self = (Slot) (Object) this;
+        Container container = self.container;
         if (container instanceof Inventory inventory) {
-            return InventoryAccess.isLocked(inventory, getContainerSlot());
+            return InventoryAccess.isLocked(inventory, self.getContainerSlot());
         }
         return false;
     }
