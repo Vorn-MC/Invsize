@@ -44,7 +44,7 @@ Le projet est un échec si :
 
 - un joueur perd des items lors d'un changement de taille, d'une mort ou d'une
   reconnexion ;
-- deux joueurs voient des tailles différentes de la même instance serveur ;
+- un joueur voit une taille différente de celle que le serveur a décidée pour lui ;
 - un changement de taille en jeu provoque une désynchronisation, une duplication
   d'items ou une déconnexion ;
 - un pack de 200 mods voit ses transferts de stacks (shift-click, hoppers, mods de
@@ -61,6 +61,9 @@ Le projet est un échec si :
 - **Mondes existants.** Un monde créé sans le mod doit s'ouvrir sans perte : les slots
   manquants sont complétés, les slots excédentaires sont traités selon la règle de
   rétrécissement.
+- **Tous les écrans de conteneur.** L'inventaire du joueur apparaît aussi dans les
+  coffres, fours, établis, etc. Les lignes gagnées doivent y être visibles et
+  utilisables, pas seulement dans l'écran d'inventaire (voir Portée).
 - **Pas de dépendance optionnelle imposée** au pack (pas de Cardinal Components, pas
   de Curios). La persistance passe par le NBT du joueur.
 
@@ -112,12 +115,14 @@ qui change vraiment est le GUI, et elle est de toute façon réécrite. Stonecut
 
 ### Ordre de livraison
 
-1. **1.20.1 / Forge + Fabric** — référence complète, avec tests.
-2. 1.21.1 / NeoForge + Fabric.
-3. Dernière 1.21.x / NeoForge + Fabric.
+| Minecraft | Loaders |
+|---|---|
+| 1.20.1 | Forge + Fabric |
+| 1.21.1 | NeoForge + Fabric |
+| dernière 1.21.x | NeoForge + Fabric |
 
-Le demandeur n'a pas tranché la référence ; 1.20.1 est proposé car c'est là que vivent
-la majorité des gros modpacks actuels.
+Forge n'est retenu que sur 1.20.1 ; NeoForge couvre 1.21 et au-delà. 1.20.1 est la
+référence : c'est là que vivent la majorité des gros modpacks actuels.
 
 ## Conception
 
@@ -178,7 +183,6 @@ Un fichier unique, côté serveur, lisible et commenté : `config/inventorysize.
   "maxRows": 9,
   "warnRows": 9,
   "loudWarnRows": 12,
-  "perPlayer": true,
   "shrinkPolicy": "transfer_then_drop",
   "expansionItemRows": 1,
   "allowScrollableGui": true
@@ -188,7 +192,6 @@ Un fichier unique, côté serveur, lisible et commenté : `config/inventorysize.
 - `maxRows` est la seule valeur qui exige un redémarrage.
 - `warnRows` / `loudWarnRows` : seuils d'avertissement, **jamais de blocage** (voir
   ci-dessous).
-- `perPlayer` : progression individuelle (défaut) ou taille uniforme du monde.
 - `shrinkPolicy` : `transfer_then_drop` (défaut), `drop_only`, `refuse_shrink`.
 - `allowScrollableGui` : autorise le défilement au-delà de la hauteur d'écran.
 
@@ -258,6 +261,40 @@ on n'empêche pas, mais on ne fait pas semblant que ça marche.
 - Les effets de potion et le livre de recettes sont repositionnés en fonction de la
   hauteur réelle, pas de la hauteur vanilla.
 
+### Portée : tous les écrans de conteneur
+
+L'inventaire du joueur est rendu par chaque menu vanilla qui l'affiche. Il faut donc
+étendre, par version :
+
+| Famille | Menus |
+|---|---|
+| Inventaire | `InventoryMenu` |
+| Coffres | `ChestMenu`, `ShulkerBoxMenu`, `HopperMenu`, `DispenserMenu`, `CrafterMenu` |
+| Fabrication | `CraftingMenu`, `AnvilMenu`, `SmithingMenu`, `GrindstoneMenu`, `LoomMenu`, `CartographyTableMenu`, `StonecutterMenu` |
+| Cuisson | `FurnaceMenu`, `BrewingStandMenu` |
+| Échanges / magie | `MerchantMenu`, `EnchantmentMenu`, `BeaconMenu` |
+| Montures | `AbstractHorseInventoryMenu` |
+
+Le coût n'est pas le même selon la version :
+
+- **1.21.x** : les menus construisent leurs slots via `AbstractContainerMenu#addStandardInventorySlots`,
+  un point d'injection unique. Le côté menu est traité d'un coup.
+- **1.20.1** : chaque menu ajoute ses 36 slots dans sa propre boucle. Il faut un mixin
+  par menu, mécanique mais volumineux.
+
+Dans les deux cas, **le côté écran reste par écran** : chaque `*Screen` fixe sa hauteur
+d'image et dessine sa texture. On factorise un rendu commun (« bandes de lignes
+supplémentaires ») appelé depuis chaque écran.
+
+Ordre de mise en œuvre, pour que la référence soit jouable tôt :
+
+1. `InventoryMenu` + `InventoryScreen` — le cœur du mod.
+2. Coffres et fabrication — 80 % de l'usage réel.
+3. Le reste, famille par famille.
+4. Tant qu'un écran n'est pas traité, il affiche les 36 slots vanilla ; les items des
+   lignes gagnées restent dans l'inventaire, intacts, et réapparaissent à l'ouverture de
+   l'écran d'inventaire. Dégradation propre, jamais de perte.
+
 ### Persistance et cycle de vie
 
 - Taille courante et bonus consommés : NBT du joueur (`Player#addAdditionalSaveData`),
@@ -296,20 +333,24 @@ on n'empêche pas, mais on ne fait pas semblant que ça marche.
   le verrouillage et la persistance.
 - Détails de rendu (texture des lignes supplémentaires, défilement).
 
-## Questions ouvertes
+## Décisions tranchées
 
-1. **L'extension vaut-elle pour tous les écrans de conteneur, ou seulement pour l'écran
-   d'inventaire ?** Un coffre, un four ou un établi affichent aussi l'inventaire du
-   joueur, avec 36 slots codés en dur. Si on ne les étend pas, les items des lignes
-   supplémentaires deviennent invisibles (et non déplaçables) tant qu'un coffre est
-   ouvert. Proposition : étendre partout, ce qui implique de patcher chaque menu
-   vanilla qui affiche l'inventaire du joueur, et pas seulement `InventoryMenu`.
-2. **Forge sur 1.21.x : oui ou non ?** Le demandeur a dit « Forge au minimum ». Si Forge
-   compte aussi pour 1.21, la matrice passe de 6 à 7 builds et Forge 1.21 s'ajoute au
-   portage. Sinon la matrice actuelle (Forge sur 1.20.1, NeoForge au-delà) suffit.
-3. **Progression par joueur ou par monde ?** Par joueur par défaut. Uniforme simplifie
-   l'équilibrage d'un serveur mais interdit toute progression individuelle, et déplace
-   le stockage de la taille du NBT du joueur vers les données du monde.
-4. **L'item d'expansion est-il fourni par le mod, ou seulement l'API/les commandes ?**
-   Fourni par défaut, sans loot table intégrée.
-5. **Les slots verrouillés doivent-ils être visibles ?** Invisibles par défaut.
+1. **Tous les écrans de conteneur** sont étendus, avec dégradation propre tant qu'un
+   écran n'est pas traité (voir Portée).
+2. **Forge seulement en 1.20.1.** NeoForge couvre 1.21.1 et la dernière 1.21.x. Fabric
+   sur les trois.
+3. **Progression par joueur.** La taille et les bonus consommés vivent dans le NBT du
+   joueur, pas dans les données du monde.
+4. **L'item d'expansion est fourni par le mod**, sans loot table intégrée : le pack le
+   place où il veut.
+5. **Les slots verrouillés sont invisibles** par défaut, option `showLockedSlots` pour
+   les griser.
+6. **Pas de limite dure.** Au-delà de `loudWarnRows`, avertissements bruyants, jamais de
+   blocage.
+
+## Ce qui reste ouvert
+
+- Le nom définitif du mod et l'identifiant de l'item d'expansion.
+- Le nom du paquet de synchronisation et la règle de compatibilité si client et serveur
+  n'ont pas la même version du mod (proposition : refuser la connexion avec un message
+  explicite plutôt que laisser diverger).
