@@ -23,6 +23,11 @@ public abstract class PlayerStateMixin implements PlayerSizeAccess {
         return invsize$state;
     }
 
+    @Override
+    public void invsize$setState(PlayerSizeState state) {
+        invsize$state = state == null ? new PlayerSizeState() : state;
+    }
+
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void invsize$read(CompoundTag tag, CallbackInfo ci) {
         if (tag.contains(Ids.STATE_TAG, Tag.TAG_STRING)) {

@@ -24,6 +24,27 @@ class PlayerSizeStateTest {
     }
 
     @Test
+    void copyIsIndependentOfSource() {
+        PlayerSizeState state = new PlayerSizeState()
+                .setGrantedRows(2)
+                .addFlag("quest_5")
+                .markVisited("minecraft:the_nether")
+                .markObtained("minecraft:diamond");
+
+        PlayerSizeState copy = state.copy();
+        state.addGrantedRows(1);
+        state.addFlag("quest_6");
+        state.markObtained("minecraft:emerald");
+
+        assertEquals(2, copy.grantedRows());
+        assertTrue(copy.hasFlag("quest_5"));
+        assertFalse(copy.hasFlag("quest_6"));
+        assertTrue(copy.visited("minecraft:the_nether"));
+        assertTrue(copy.obtained("minecraft:diamond"));
+        assertFalse(copy.obtained("minecraft:emerald"));
+    }
+
+    @Test
     void emptyAndCorruptJsonYieldEmptyState() {
         assertEquals(0, PlayerSizeState.fromJson(null).grantedRows());
         assertEquals(0, PlayerSizeState.fromJson("").grantedRows());

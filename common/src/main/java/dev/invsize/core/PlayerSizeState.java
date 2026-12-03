@@ -15,6 +15,15 @@ public final class PlayerSizeState {
     private final Set<String> visitedDimensions = new LinkedHashSet<>();
     private final Set<String> obtainedItems = new LinkedHashSet<>();
 
+    public PlayerSizeState copy() {
+        PlayerSizeState copy = new PlayerSizeState();
+        copy.grantedRows = grantedRows;
+        copy.flags.addAll(flags);
+        copy.visitedDimensions.addAll(visitedDimensions);
+        copy.obtainedItems.addAll(obtainedItems);
+        return copy;
+    }
+
     public int grantedRows() {
         return grantedRows;
     }

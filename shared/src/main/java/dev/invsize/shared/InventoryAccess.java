@@ -2,6 +2,9 @@ package dev.invsize.shared;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import dev.invsize.shared.mixin.AbstractContainerMenuInvoker;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 
 import java.util.Map;
 import java.util.UUID;
@@ -59,6 +62,48 @@ public final class InventoryAccess {
 
     public static int clientRows() {
         return clientRows;
+    }
+
+    public static int firstExtraSlotY(AbstractContainerMenu menu) {
+        int min = Integer.MAX_VALUE;
+        for (Slot slot : menu.slots) {
+            if (slot.container instanceof Inventory && slot.getContainerSlot() >= 36) {
+                min = Math.min(min, slot.y);
+            }
+        }
+        return min == Integer.MAX_VALUE ? -1 : min;
+    }
+
+    public static boolean hasExtraSlots(AbstractContainerMenu menu) {
+        return firstExtraSlotY(menu) >= 0;
+    }
+
+    /**
+     * Appends one slot per extra inventory position directly below the hotbar row, so the
+     * player inventory block keeps its vanilla slot indices and nothing has to be moved.
+     */
+    public static void appendExtraSlots(AbstractContainerMenu menu, Inventory inventory, Slot hotbarSlot) {
+        int extra = extraRows();
+        if (extra <= 0) {
+            return;
+        }
+        AbstractContainerMenuInvoker invoker = (AbstractContainerMenuInvoker) menu;
+        int baseX = hotbarSlot.x - 8 * 18;
+        for (int row = 0; row < extra; row++) {
+            for (int column = 0; column < 9; column++) {
+                invoker.invsize$addSlot(new Slot(inventory, 36 + row * 9 + column,
+                        baseX + column * 18, hotbarSlot.y + 18 * (row + 1)));
+            }
+        }
+    }
+
+    public static Slot lastHotbarSlot(AbstractContainerMenu menu) {
+        for (Slot slot : menu.slots) {
+            if (slot.container instanceof Inventory && slot.getContainerSlot() == 8) {
+                return slot;
+            }
+        }
+        return null;
     }
 
     public static void setServerRows(UUID id, int rows) {
