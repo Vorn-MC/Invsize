@@ -9,4 +9,10 @@
 - Client reads its own `config/inventorysize.json` (menu slot count is fixed at player creation), then a hello packet disconnects on `maxRows` mismatch.
 - Forge 1.20.1 networking: `NetworkEvent.Context` (not `CustomPayloadEvent`), `CHANNEL.send(target, msg)` arg order, `PacketDistributor.PLAYER.with(() -> player)`.
 - Verification: `gradle runServer` works for both loaders in this container (`fabric/run`, `forge/run` need `eula.txt`). Startup self-check `verifyMixinTargets()` force-loads Inventory/Player/Slot/InventoryMenu so mixin failures surface immediately.
-- Known gaps: 1.21.x ports not started; other container screens still show 36 vanilla slots; `quickMoveStack` not extended for extra rows; GUI never rendered (no graphical client available).
+- Extra rows are appended to *every* menu by `AbstractContainerMenuMixin` (hooks `addSlot`, triggers on the hotbar slot with container index 8) and rendered by `AbstractContainerScreenMixin` + `client/InventoryBand` (blits the vanilla texture row at v=84, then the bottom border at v=160).
+- Do NOT shift `topPos` on container screens to re-centre: `ContainerScreen#renderBg` recomputes its own `(width-imageWidth)/2`/`(height-imageHeight)/2`, so slots would move without the panel. Only `InventoryScreen` gets custom layout (vanilla top anchoring keeps the recipe-book button over the panel).
+- `InventoryMenu#quickMoveStack` is overridden to cover the extra range; vanilla container menus (ChestMenu etc.) route shift-clicks through `moveItemStackTo`, so extras are picked up automatically once the slots exist.
+- `ServerPlayerMixin#restoreFrom` copies `PlayerSizeState` (`copy()`) so purchased rows survive death.
+- In-game verification loop: Xvfb `:99`, `./gradlew runClient --args="--quickPlaySingleplayer dev --width 1280 --height 1000"`, xdotool clicks + `import`/`convert` screenshots; measure layout deterministically with `convert shot.png -crop 1x800+X+Y txt:-` and group colour runs (slot 0x8B8B8B, panel 0xC6C6C6) instead of eyeballing.
+- Watch out when debugging "lost items": `clicked()` runs on both sides, so a slot id that lands outside the panel is a silent no-op (`id=-1`) and looks like a vanish. Test commands such as `/clear @s` also delete what you are looking for.
+- Known gaps: 1.21.x ports not started; only 1.20.1 (Fabric + Forge) built.
