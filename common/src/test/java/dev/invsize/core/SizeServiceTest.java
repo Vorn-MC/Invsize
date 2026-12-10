@@ -80,7 +80,7 @@ class SizeServiceTest {
 
     private static SizeService service(Mode mode, int base, int max, int warn, int loud) {
         SizeConfig config = new SizeConfig(mode, base, max, warn, loud,
-                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false);
+                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false, 24, 2);
         return new SizeService(config, RuleSet.parse(RULES));
     }
 }

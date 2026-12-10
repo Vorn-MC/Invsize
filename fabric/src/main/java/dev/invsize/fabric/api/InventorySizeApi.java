@@ -3,6 +3,7 @@ package dev.invsize.fabric.api;
 import dev.invsize.core.PlayerSizeState;
 import dev.invsize.fabric.InvSizeFabric;
 import dev.invsize.shared.PlayerSizeAccess;
+import dev.invsize.shared.RowsChangedHooks;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -41,6 +42,18 @@ public final class InventorySizeApi {
         int bonus = current - state.grantedRows();
         state.setGrantedRows(Math.max(0, target - bonus));
         InvSizeFabric.refresh(player, true);
+    }
+
+    public static void revokeFlag(ServerPlayer player, String flag) {
+        ((PlayerSizeAccess) player).invsize$state().removeFlag(flag);
+        InvSizeFabric.refresh(player, true);
+    }
+
+    /**
+     * Registers a listener called before a size change is applied; returning false vetoes it.
+     */
+    public static void onRowsChanged(RowsChangedHooks.Listener listener) {
+        RowsChangedHooks.register(listener);
     }
 
     public static void grantFlag(ServerPlayer player, String flag) {

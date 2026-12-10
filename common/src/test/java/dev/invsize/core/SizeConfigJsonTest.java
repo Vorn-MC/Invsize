@@ -3,9 +3,11 @@ package dev.invsize.core;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SizeConfigJsonTest {
@@ -31,10 +33,33 @@ class SizeConfigJsonTest {
     }
 
     @Test
+    void commentsAreIgnoredButStringsAreNot() {
+        String text = """
+                {
+                  // a line comment with a "quote" inside
+                  "mode": "growth", /* inline block */
+                  "maxRows": 7
+                }
+                """;
+        SizeConfig config = SizeConfigJson.parse(text);
+        assertEquals(Mode.GROWTH, config.mode());
+        assertEquals(7, config.maxRows());
+    }
+
+    @Test
+    void writtenFileIsCommentedAndParsesBack(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("inventorysize.json");
+        SizeConfigJson.write(file, SizeConfig.defaults());
+        String written = Files.readString(file);
+        assertTrue(written.contains("//"), "default config should carry comments");
+        assertEquals(SizeConfig.defaults(), SizeConfigJson.read(file));
+    }
+
+    @Test
     void roundTrip(@TempDir Path dir) {
         Path file = dir.resolve("inventorysize.json");
         SizeConfig original = new SizeConfig(Mode.DYNAMIC, 2, 7, 8, 10,
-                ShrinkPolicy.DROP_ONLY, 2, false, true);
+                ShrinkPolicy.DROP_ONLY, 2, false, true, 24, 2);
         try {
             SizeConfigJson.write(file, original);
         } catch (Exception e) {

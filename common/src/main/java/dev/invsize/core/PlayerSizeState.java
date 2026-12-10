@@ -46,6 +46,13 @@ public final class PlayerSizeState {
         return this;
     }
 
+    public PlayerSizeState removeFlag(String flag) {
+        if (flag != null) {
+            flags.remove(flag);
+        }
+        return this;
+    }
+
     public boolean hasFlag(String flag) {
         return flag != null && flags.contains(flag);
     }

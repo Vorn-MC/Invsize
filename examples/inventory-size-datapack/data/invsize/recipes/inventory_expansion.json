@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EDE",
+    "DND",
+    "EDE"
+  ],
+  "key": {
+    "E": { "item": "minecraft:emerald" },
+    "D": { "item": "minecraft:diamond" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": {
+    "item": "invsize:inventory_expansion",
+    "count": 1
+  }
+}

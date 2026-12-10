@@ -23,7 +23,7 @@ public abstract class InventoryMixin {
     @Inject(method = "getFreeSlot", at = @At("HEAD"), cancellable = true)
     private void invsize$getFreeSlot(CallbackInfoReturnable<Integer> cir) {
         Inventory self = (Inventory) (Object) this;
-        int limit = InventoryAccess.unlockedSlots(self.player);
+        int limit = Math.min(InventoryAccess.unlockedSlots(self.player), self.items.size());
         for (int slot = 0; slot < limit; slot++) {
             if (self.items.get(slot).isEmpty()) {
                 cir.setReturnValue(slot);
@@ -36,8 +36,8 @@ public abstract class InventoryMixin {
     @Inject(method = "getSlotWithRemainingSpace", at = @At("HEAD"), cancellable = true)
     private void invsize$getSlotWithRemainingSpace(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         Inventory self = (Inventory) (Object) this;
-        int limit = InventoryAccess.unlockedSlots(self.player);
         NonNullList<ItemStack> items = self.items;
+        int limit = Math.min(InventoryAccess.unlockedSlots(self.player), items.size());
         for (int slot = 0; slot < limit; slot++) {
             ItemStack existing = items.get(slot);
             if (!existing.isEmpty()

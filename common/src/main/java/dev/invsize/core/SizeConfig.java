@@ -9,11 +9,13 @@ public record SizeConfig(
         ShrinkPolicy shrinkPolicy,
         int expansionItemRows,
         boolean allowScrollableGui,
-        boolean showLockedSlots) {
+        boolean showLockedSlots,
+        int traderPrice,
+        int traderStock) {
 
     public static SizeConfig defaults() {
         return new SizeConfig(Mode.COMBINED, 3, 6, 6, 9,
-                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, true);
+                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, true, 24, 2);
     }
 
     public boolean allowsRules() {
@@ -46,6 +48,12 @@ public record SizeConfig(
         }
         if (expansionItemRows < 0) {
             throw new IllegalArgumentException("expansionItemRows must be >= 0, got " + expansionItemRows);
+        }
+        if (traderPrice < 0) {
+            throw new IllegalArgumentException("traderPrice must be >= 0, got " + traderPrice);
+        }
+        if (traderStock < 0) {
+            throw new IllegalArgumentException("traderStock must be >= 0, got " + traderStock);
         }
         return this;
     }

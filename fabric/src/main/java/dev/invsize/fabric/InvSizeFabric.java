@@ -16,6 +16,7 @@ import dev.invsize.core.WarningLevel;
 import dev.invsize.shared.Facts;
 import dev.invsize.shared.InventoryAccess;
 import dev.invsize.shared.PlayerSizeAccess;
+import dev.invsize.shared.RowsChangedHooks;
 import dev.invsize.fabric.command.InvSizeCommand;
 import dev.invsize.fabric.item.ExpansionItem;
 import net.fabricmc.api.ModInitializer;
@@ -35,9 +36,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -109,7 +113,7 @@ public final class InvSizeFabric implements ModInitializer {
             CONFIG = SizeConfig.defaults();
         }
         SERVICE = new SizeService(CONFIG, Rules.current);
-        InventoryAccess.configure(CONFIG.maxRows(), CONFIG.showLockedSlots());
+        InventoryAccess.configure(CONFIG.maxRows(), CONFIG.showLockedSlots(), CONFIG.allowScrollableGui());
     }
 
     public static void rebuildService() {
@@ -134,11 +138,21 @@ public final class InvSizeFabric implements ModInitializer {
     }
 
     private void registerEvents() {
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> refresh(handler.player, true));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (!ServerPlayNetworking.canSend(handler.player, ROWS_ID)) {
+                handler.player.connection.disconnect(Component.literal(
+                        "Inventory Size: this server changes the player inventory size,"
+                                + " so the mod is required on the client too."));
+                return;
+            }
+            refresh(handler.player, true);
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> InventoryAccess.forget(handler.player.getUUID()));
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof ServerPlayer player) {
                 refresh(player, false);
+            } else if (entity instanceof WanderingTrader trader) {
+                stockTrader(trader);
             }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> refresh(newPlayer, true));
@@ -152,6 +166,28 @@ public final class InvSizeFabric implements ModInitializer {
         });
     }
 
+    /**
+     * Adds the expansion item to a wandering trader's offers once per entity, so a pack gets a
+     * vanilla purchase path without wiring an economy mod.
+     */
+    private static void stockTrader(WanderingTrader trader) {
+        int price = CONFIG.traderPrice();
+        if (price <= 0 || EXPANSION_ITEM == null) {
+            return;
+        }
+        if (trader.getTags().contains("invsize_stocked")) {
+            return;
+        }
+        trader.addTag("invsize_stocked");
+        trader.getOffers().add(new MerchantOffer(
+                new ItemStack(Items.EMERALD, price),
+                ItemStack.EMPTY,
+                new ItemStack(EXPANSION_ITEM, 1),
+                Math.max(1, CONFIG.traderStock()),
+                1,
+                0.05F));
+    }
+
     public static void refresh(ServerPlayer player, boolean force) {
         PlayerSizeState state = ((PlayerSizeAccess) player).invsize$state();
         state.markVisited(player.level().dimension().location().toString());
@@ -160,6 +196,9 @@ public final class InvSizeFabric implements ModInitializer {
         int rows = SERVICE.rowsFor(state, new Facts(player, state));
         int previous = InventoryAccess.rows(player);
         if (!force && rows == previous) {
+            return;
+        }
+        if (!RowsChangedHooks.fire(player, previous, rows)) {
             return;
         }
         if (rows < previous) {

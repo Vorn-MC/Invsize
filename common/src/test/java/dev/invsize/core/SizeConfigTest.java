@@ -21,14 +21,14 @@ class SizeConfigTest {
     @Test
     void baseRowsCannotExceedMaxRows() {
         SizeConfig config = new SizeConfig(Mode.FIXED, 10, 9, 9, 12,
-                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false);
+                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false, 24, 2);
         assertThrows(IllegalArgumentException.class, config::validated);
     }
 
     @Test
     void warnThresholdsMustBeOrdered() {
         SizeConfig config = new SizeConfig(Mode.FIXED, 3, 9, 12, 9,
-                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false);
+                ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false, 24, 2);
         assertThrows(IllegalArgumentException.class, config::validated);
     }
 
@@ -52,6 +52,6 @@ class SizeConfigTest {
     }
 
     private static SizeConfig config(Mode mode) {
-        return new SizeConfig(mode, 3, 9, 9, 12, ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false);
+        return new SizeConfig(mode, 3, 9, 9, 12, ShrinkPolicy.TRANSFER_THEN_DROP, 1, true, false, 24, 2);
     }
 }

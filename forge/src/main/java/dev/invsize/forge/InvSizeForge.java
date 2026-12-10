@@ -19,15 +19,20 @@ import dev.invsize.forge.item.ExpansionItem;
 import dev.invsize.shared.Facts;
 import dev.invsize.shared.InventoryAccess;
 import dev.invsize.shared.PlayerSizeAccess;
+import dev.invsize.shared.RowsChangedHooks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.village.WandererTradesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -37,9 +42,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.util.RandomSource;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -72,6 +79,7 @@ public final class InvSizeForge {
         MinecraftForge.EVENT_BUS.addListener(this::onChangedDimension);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(this::onAddReloadListener);
+        MinecraftForge.EVENT_BUS.addListener(this::onWandererTrades);
         ForgeNetwork.register();
     }
 
@@ -117,7 +125,7 @@ public final class InvSizeForge {
             CONFIG = SizeConfig.defaults();
         }
         SERVICE = new SizeService(CONFIG, ForgeRules.current);
-        InventoryAccess.configure(CONFIG.maxRows(), CONFIG.showLockedSlots());
+        InventoryAccess.configure(CONFIG.maxRows(), CONFIG.showLockedSlots(), CONFIG.allowScrollableGui());
     }
 
     public static void rebuildService() {
@@ -138,8 +146,33 @@ public final class InvSizeForge {
 
     private void onJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (NetworkHooks.isVanillaConnection(player.connection.connection)) {
+                player.connection.disconnect(net.minecraft.network.chat.Component.literal(
+                        "Inventory Size: this server changes the player inventory size,"
+                                + " so the mod is required on the client too."));
+                return;
+            }
             refresh(player, true);
         }
+    }
+
+    /**
+     * Puts the expansion item on every wandering trader so packs get a vanilla purchase path
+     * without an economy mod.
+     */
+    private void onWandererTrades(WandererTradesEvent event) {
+        int price = CONFIG.traderPrice();
+        if (price <= 0) {
+            return;
+        }
+        int stock = Math.max(1, CONFIG.traderStock());
+        event.getGenericTrades().add(new VillagerTrades.ItemListing() {
+            @Override
+            public MerchantOffer getOffer(Entity entity, RandomSource random) {
+                return new MerchantOffer(new ItemStack(Items.EMERALD, price), ItemStack.EMPTY,
+                        new ItemStack(EXPANSION_ITEM.get(), 1), stock, 1, 0.05F);
+            }
+        });
     }
 
     private void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -174,6 +207,9 @@ public final class InvSizeForge {
         int rows = SERVICE.rowsFor(state, new Facts(player, state));
         int previous = InventoryAccess.rows(player);
         if (!force && rows == previous) {
+            return;
+        }
+        if (!RowsChangedHooks.fire(player, previous, rows)) {
             return;
         }
         if (rows < previous) {

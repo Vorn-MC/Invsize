@@ -16,13 +16,15 @@ public final class InventoryAccess {
     private static volatile int clientRows = 3;
     private static volatile int maxRows = 6;
     private static volatile boolean showLockedSlots = true;
+    private static volatile boolean allowScrollableGui = true;
 
     private InventoryAccess() {
     }
 
-    public static void configure(int configuredMaxRows, boolean showLocked) {
+    public static void configure(int configuredMaxRows, boolean showLocked, boolean scrollable) {
         maxRows = Math.max(3, configuredMaxRows);
         showLockedSlots = showLocked;
+        allowScrollableGui = scrollable;
     }
 
     public static int maxRows() {
@@ -41,6 +43,10 @@ public final class InventoryAccess {
         return showLockedSlots;
     }
 
+    public static boolean allowScrollableGui() {
+        return allowScrollableGui;
+    }
+
     public static int rows(Player player) {
         if (player.level().isClientSide()) {
             return clientRows;
@@ -57,7 +63,7 @@ public final class InventoryAccess {
     }
 
     public static void setClientRows(int rows) {
-        clientRows = Math.max(3, rows);
+        clientRows = Math.max(3, Math.min(maxRows, rows));
     }
 
     public static int clientRows() {

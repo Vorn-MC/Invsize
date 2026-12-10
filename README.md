@@ -21,10 +21,13 @@ Trois façons de faire grandir l'inventaire :
 | 1.21.x | NeoForge + Fabric | non | — | — |
 
 Le cœur (config, règles, résolution, persistance, rétrécissement) est couvert par
-31 tests unitaires. Les builds Fabric et Forge ont été lancés sur un serveur dédié :
-les mixins s'appliquent, le mod se charge et la config se crée. Le rendu de l'écran
-d'inventaire n'a pas pu être vérifié visuellement dans cet environnement (pas de
-client graphique) ; c'est le premier point à contrôler en jeu.
+des tests unitaires (`./build.sh test`). Les builds Fabric et Forge ont été lancés sur
+un serveur dédié : les mixins s'appliquent, le mod se charge et la config se crée.
+
+L'affichage a été vérifié sur un client Fabric réel (Xvfb) : l'écran d'inventaire
+affiche les lignes gagnées, les lignes verrouillées sont grisées, et les écrans de
+conteneur (coffre, marchand) affichent aussi les lignes supplémentaires avec
+défilement à la molette quand le panneau dépasse la fenêtre.
 
 ## Installation
 
@@ -50,7 +53,9 @@ Le jar est dans `fabric/build/libs/` ou `forge/build/libs/`.
   "shrinkPolicy": "transfer_then_drop",
   "expansionItemRows": 1,
   "allowScrollableGui": true,
-  "showLockedSlots": true
+  "showLockedSlots": true,
+  "traderPrice": 24,
+  "traderStock": 2
 }
 ```
 
@@ -65,6 +70,8 @@ Le jar est dans `fabric/build/libs/` ou `forge/build/libs/`.
 | `expansionItemRows` | 1 | lignes gagnées par item d'expansion |
 | `allowScrollableGui` | `true` | autorise le défilement si l'écran dépasse la fenêtre |
 | `showLockedSlots` | `true` | affiche les lignes verrouillées en grisé |
+| `traderPrice` | 24 | émeraudes demandées par le marchand ambulant pour un item d'expansion ; `0` désactive l'offre |
+| `traderStock` | 2 | nombre d'items d'expansion en stock chez le marchand ambulant |
 
 Aucune limite dure : `maxRows` peut dépasser `loudWarnRows`, on avertit sans bloquer.
 
@@ -124,8 +131,16 @@ Exemples :
 `invsize:inventory_expansion` — clic droit, consomme 1 item et débloque
 `expansionItemRows` ligne(s). Refusé (sans consommer) si le joueur est déjà au maximum.
 
-Aucune loot table n'est fournie : le pack décide où l'item apparaît (loot, commerce
-villageois, récompense de quête).
+Le mod n'impose aucune source : le pack décide où l'item apparaît (loot, commerce,
+récompense de quête). Deux points d'entrée sont fournis :
+
+- **marchand ambulant** — chaque marchand ambulant reçoit une offre
+  `traderPrice` émeraudes → 1 item, avec `traderStock` en stock. Mettre
+  `traderPrice` à `0` désactive l'offre.
+- **exemple de datapack** — `examples/inventory-size-datapack/` contient des règles
+  d'avancement et une recette de craft (`data/invsize/recipes/inventory_expansion.json`).
+  Copier le dossier dans `saves/<monde>/datapacks/` ou dans le dossier `datapacks/`
+  du serveur, puis `/reload`.
 
 ## Commandes
 
@@ -135,9 +150,13 @@ Permission niveau 2.
 /invsize get [joueur]
 /invsize set <joueur> <lignes>
 /invsize add <joueur> <lignes>
+/invsize flag <joueur> <flag> [true|false]
 /invsize info
 /invsize reload
 ```
+
+`/invsize flag` pose (`true`, par défaut) ou retire (`false`) un flag `custom`, ce qui
+permet de piloter les règles datapack depuis une commande ou un bloc de commande.
 
 ## API
 
@@ -150,6 +169,10 @@ int rows = InventorySizeApi.rows(player);
 int granted = InventorySizeApi.addRows(player, 1);   // saturant à maxRows
 InventorySizeApi.setRows(player, 5);
 InventorySizeApi.grantFlag(player, "quest_5");      // pour les règles "custom"
+InventorySizeApi.revokeFlag(player, "quest_5");
+InventorySizeApi.onRowsChanged((player, oldRows, newRows) -> {
+    // notification après toute croissance ou rétrécissement
+});
 ```
 
 ### Forge
@@ -167,16 +190,13 @@ Rien n'est bloqué. Au-delà de la hauteur de la fenêtre, l'écran d'inventaire
 
 ## Limites connues
 
-- **Les lignes supplémentaires n'existent que dans l'écran d'inventaire.** Les coffres,
-  fours, établis et autres menus vanilla affichent toujours les 36 slots vanilla. Les
-  items des lignes gagnées restent intacts et réapparaissent dans l'inventaire. C'était
-  le lot 1 du plan ; c'est le prochain chantier.
-- **Le shift-click ne remplit pas les lignes supplémentaires.** Il fonctionne comme en
-  vanilla : les items vont dans les 36 slots d'origine. On peut déplacer les items des
-  lignes supplémentaires manuellement.
+- **Les lignes supplémentaires apparaissent dans l'inventaire et dans les écrans de
+  conteneur vanilla** (coffre, four, établi, marchand…) sous forme de bandeau sous les
+  slots d'origine. Ce bandeau est affiché par-dessus le panneau : avec certains packs de
+  ressources très travaillés, le raccord visuel peut être imparfait.
+- **Au-delà de la hauteur de la fenêtre**, les écrans défilent à la molette si
+  `allowScrollableGui` est vrai ; sinon les lignes du bas sortent de l'écran.
 - **La progression est par joueur**, stockée dans le NBT du joueur.
-- Le rendu n'a pas été validé visuellement (pas de client graphique dans
-  l'environnement de build).
 
 ## Compiler
 

@@ -16,7 +16,7 @@ public final class InvSizeClient implements ClientModInitializer {
     public void onInitializeClient() {
         SizeConfig config = SizeConfigJson.read(
                 FabricLoader.getInstance().getConfigDir().resolve("inventorysize.json"));
-        InventoryAccess.configure(config.maxRows(), config.showLockedSlots());
+        InventoryAccess.configure(config.maxRows(), config.showLockedSlots(), config.allowScrollableGui());
 
         ClientPlayNetworking.registerGlobalReceiver(InvSizeFabric.ROWS_ID, (client, handler, buf, sender) -> {
             int rows = buf.readVarInt();
