@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "invsize",
+  "version": "${version}",
+  "name": "Inventory Size",
+  "description": "Configurable inventory size: fixed, progression-driven, or earned through loot, trades and purchases.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.invsize.fabric.InvSizeFabric"],
+    "client": ["dev.invsize.fabric.InvSizeClient"]
+  },
+  "mixins": ["invsize.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "id": "first_day", "rows": 1, "when": { "type": "playtime", "ticks": 24000 } },
+    { "id": "nether", "rows": 1, "when": { "type": "dimension_visited", "dimension": "minecraft:the_nether" } },
+    { "id": "dragon", "rows": 2, "when": { "type": "advancement", "advancement": "minecraft:end/kill_dragon" } },
+    { "id": "rich", "rows": 1, "when": { "type": "scoreboard", "objective": "money", "min": 5000 } },
+    { "id": "quest_5", "rows": 1, "when": { "type": "custom", "flag": "quest_5" } }
+  ]
+}
