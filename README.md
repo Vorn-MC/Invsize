@@ -39,6 +39,19 @@ défilement à la molette quand le panneau dépasse la fenêtre.
 
 Le jar est dans `fabric/build/libs/` ou `forge/build/libs/`.
 
+## Téléchargement
+
+Les jars prêts à l'emploi sont attachés aux releases GitHub :
+<https://github.com/YoannDev90/Invsize/releases>
+
+| Fichier | Pour |
+|---|---|
+| `invsize-0.1.0-fabric.jar` | Fabric Loader + Fabric API, Minecraft 1.20.1 |
+| `invsize-0.1.0-forge.jar` | Forge 47.x, Minecraft 1.20.1 |
+
+À placer dans le dossier `mods/` **du client et du serveur**. Le mod est requis des deux
+côtés : sans lui, le client est refusé à la connexion.
+
 ## Configuration
 
 `config/inventorysize.json`, créé au premier démarrage :

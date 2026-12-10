@@ -14,9 +14,7 @@
   ],
   "client": [
     "AbstractContainerScreenMixin",
-    "ContainerScreenAccess",
-    "InventoryScreenMixin",
-    "ScreenAccess"
+    "InventoryScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
