@@ -4,8 +4,8 @@
   "version": "${version}",
   "name": "Inventory Size",
   "description": "Configurable inventory size: fixed, progression-driven, or earned through loot, trades and purchases.",
-  "authors": [],
-  "license": "MIT",
+  "authors": ["YoannDev90"],
+  "license": "Apache-2.0",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.invsize.fabric.InvSizeFabric"],

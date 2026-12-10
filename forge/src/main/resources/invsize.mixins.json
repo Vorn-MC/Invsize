@@ -1,4 +1,5 @@
 {
+  "refmap": "invsize.refmap.json",
   "required": true,
   "minVersion": "0.8",
   "package": "dev.invsize.shared.mixin",
@@ -14,9 +15,7 @@
   ],
   "client": [
     "AbstractContainerScreenMixin",
-    "ContainerScreenAccess",
-    "InventoryScreenMixin",
-    "ScreenAccess"
+    "InventoryScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

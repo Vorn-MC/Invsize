@@ -72,10 +72,13 @@ public final class InvSizeFabric implements ModInitializer {
     }
 
     /**
-     * Loads every class our mixins target so a Minecraft update that renames one fails at
-     * startup with a clear message instead of at the first player join.
+     * Dev-only sanity check: production runs use intermediary class names, so the named
+     * classes are absent there and Mixin already reports missing targets itself.
      */
     public static void verifyMixinTargets() {
+        if (!FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            return;
+        }
         String[] targets = {
                 "net.minecraft.world.entity.player.Inventory",
                 "net.minecraft.world.entity.player.Player",

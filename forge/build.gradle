@@ -1,5 +1,6 @@
 plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
 version = mod_version
@@ -47,6 +48,14 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// Generates invsize.refmap.json so named method/field targets survive SRG remapping in
+// production; without it Mixin fails with "No refMap loaded".
+mixin {
+    add sourceSets.main, 'invsize.refmap.json'
+    config 'invsize.mixins.json'
 }
 
 sourceSets {
@@ -81,5 +90,8 @@ processResources {
 jar {
     manifest {
         attributes(['MixinConfigs': 'invsize.mixins.json'])
+    }
+    from('../LICENSE') {
+        rename { "${it}_${archives_base_name}" }
     }
 }

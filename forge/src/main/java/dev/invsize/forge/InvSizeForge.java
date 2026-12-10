@@ -41,6 +41,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.registries.DeferredRegister;
@@ -87,7 +88,14 @@ public final class InvSizeForge {
         LOGGER.info("Inventory Size ready (mode={}, maxRows={})", CONFIG.mode(), CONFIG.maxRows());
     }
 
+    /**
+     * Dev-only sanity check: production runs remap Minecraft to obfuscated names, so the
+     * named classes are absent there and Mixin already reports missing targets itself.
+     */
     public static void verifyMixinTargets() {
+        if (FMLEnvironment.production) {
+            return;
+        }
         String[] targets = {
                 "net.minecraft.world.entity.player.Inventory",
                 "net.minecraft.world.entity.player.Player",
