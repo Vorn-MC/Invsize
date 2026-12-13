@@ -4,7 +4,6 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-3C8527.svg?style=for-the-badge)](#version-support)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/Vorn-MC/Invsize?style=for-the-badge)](https://github.com/Vorn-MC/Invsize/releases)
-[![Build](https://github.com/Vorn-MC/Invsize/actions/workflows/build.yml/badge.svg)](https://github.com/Vorn-MC/Invsize/actions/workflows/build.yml)
 
 **Inventory Size** makes the player inventory configurable. A modpack can set one size for
 everyone, unlock rows through progression, or let players earn extra rows with an expansion
