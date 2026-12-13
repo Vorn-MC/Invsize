@@ -1,5 +1,6 @@
 package dev.invsize.fabric;
 
+import dev.invsize.shared.InvSizeCore;
 import dev.invsize.core.RuleSet;
 import dev.invsize.core.SizeRule;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 public final class Rules implements SimpleSynchronousResourceReloadListener {
 
-    public static volatile RuleSet current = RuleSet.empty();
+    public static volatile RuleSet current = InvSizeCore.emptyRules();
 
     @Override
     public ResourceLocation getFabricId() {
@@ -30,7 +31,7 @@ public final class Rules implements SimpleSynchronousResourceReloadListener {
         for (Map.Entry<ResourceLocation, Resource> entry : found.entrySet()) {
             try (InputStream stream = entry.getValue().open()) {
                 String text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-                parsed.addAll(RuleSet.parse(text).rules());
+                parsed.addAll(InvSizeCore.parseRules(text).rules());
             } catch (Exception e) {
                 InvSizeFabric.LOGGER.warn("could not read rules from {}", entry.getKey(), e);
             }

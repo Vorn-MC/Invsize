@@ -1,8 +1,8 @@
 package dev.invsize.fabric;
 
+import dev.invsize.shared.InvSizeCore;
 import dev.invsize.shared.InventoryAccess;
 import dev.invsize.core.SizeConfig;
-import dev.invsize.core.SizeConfigJson;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -14,7 +14,7 @@ public final class InvSizeClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        SizeConfig config = SizeConfigJson.read(
+        SizeConfig config = InvSizeCore.readConfig(
                 FabricLoader.getInstance().getConfigDir().resolve("inventorysize.json"));
         InventoryAccess.configure(config.maxRows(), config.showLockedSlots(), config.allowScrollableGui());
 

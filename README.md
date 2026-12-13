@@ -18,8 +18,8 @@ there is no second bag to open.
 
 | File | Loader |
 | :--- | :--- |
-| `invsize-0.1.0-fabric.jar` | Fabric Loader + Fabric API, Minecraft 1.20.1 |
-| `invsize-0.1.0-forge.jar` | Forge 47.x, Minecraft 1.20.1 |
+| `invsize-0.1.0-fabric.jar` | Fabric Loader + Fabric API + Fabric Language Kotlin, Minecraft 1.20.1 |
+| `invsize-0.1.0-forge.jar` | Forge 47.x + KotlinForForge 4.11+, Minecraft 1.20.1 |
 
 ## Features
 
@@ -37,14 +37,14 @@ there is no second bag to open.
 
 | Minecraft | Fabric | Forge |
 | :--- | :---: | :---: |
-| 1.20.1 | Yes | Yes (47.x) |
+| 1.20.1 | Yes (Fabric Language Kotlin) | Yes (KotlinForForge, 47.x) |
 
 The client and the server must run the same mod and the same `maxRows`. The server rejects a
 client whose configuration differs and prints an explicit message.
 
 ## Installation
 
-1. Install Fabric Loader + Fabric API, or Forge 47.x.
+1. Install Fabric Loader + Fabric API + Fabric Language Kotlin, or Forge 47.x + KotlinForForge.
 2. Put the matching jar in the `mods/` folder of the client **and** the server.
 3. Start the server once, then start the client.
 4. Check that `config/inventorysize.json` was created.
@@ -219,8 +219,9 @@ enabled.
 
 ## Building
 
-JDK 17 is required. The repository uses a single Gradle wrapper at the root; `build.sh` runs the
-loader builds through `gradlew -p`.
+JDK 17 is required. Gradle resolves the Kotlin 2.0 compiler through the Kotlin plugin; no separate
+Kotlin installation is needed. The repository uses a single Gradle wrapper at the root; `build.sh`
+runs the loader builds through `gradlew -p`.
 
 ```bash
 ./build.sh test     # core unit tests
@@ -235,11 +236,14 @@ Gradle builds; import `fabric/` or `forge/` directly in your IDE.
 ## Architecture
 
 ```text
-common/   config, rules, resolution, persistence and shrink planning (no Minecraft imports)
-shared/   Inventory, Slot, InventoryMenu and container-screen mixins, client rendering, resources
-fabric/   Fabric bootstrap, networking, commands, expansion item and API
-forge/    Forge bootstrap, networking, commands, expansion item and API
+common/   Kotlin core: config, rules, resolution, persistence and shrink planning (no Minecraft imports)
+shared/   Java facade, Inventory/Slot/menu/screen mixins, client rendering, resources
+fabric/   Java bootstrap, networking, commands, expansion item and API
+forge/    Java bootstrap, networking, commands, expansion item and API
 ```
+
+Loader code calls the Kotlin core through `dev.invsize.shared.InvSizeCore`, a small Java facade.
+Mixins stay in Java. Fabric requires Fabric Language Kotlin; Forge requires KotlinForForge.
 
 The central decision is that the inventory is always allocated at `maxRows`; rows the player has
 not unlocked are locked. Growing unlocks slots, so the menu is never rebuilt and item
@@ -248,8 +252,8 @@ for the full design.
 
 ## Testing
 
-The `common` module has 35 JUnit tests covering configuration, rule evaluation, row resolution
-and shrink planning. The Fabric and Forge builds are also started on dedicated 1.20.1 servers,
+The `common` module has 35 Java JUnit tests covering configuration, rule evaluation, row resolution
+and shrink planning; they exercise the Kotlin core through its Java-compatible API. The Fabric and Forge builds are also started on dedicated 1.20.1 servers,
 and the Fabric client rendering is checked in a real client session.
 
 ## License

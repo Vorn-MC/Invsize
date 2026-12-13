@@ -1,6 +1,7 @@
 plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
     id 'org.spongepowered.mixin' version '0.7.38'
+    id 'org.jetbrains.kotlin.jvm' version '2.0.0'
 }
 
 version = mod_version
@@ -44,11 +45,21 @@ minecraft {
 
 repositories {
     mavenCentral()
+    maven {
+        name = 'KotlinForForge'
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.0'
+    implementation 'thedarkcolour:kotlinforforge:4.11.0'
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 // Generates invsize.refmap.json so named method/field targets survive SRG remapping in
@@ -60,7 +71,8 @@ mixin {
 
 sourceSets {
     main {
-        java.srcDirs = ['src/main/java', '../common/src/main/java', '../shared/src/main/java']
+        java.srcDirs = ['src/main/java', '../shared/src/main/java']
+        kotlin.srcDirs = ['src/main/kotlin', '../common/src/main/kotlin']
         resources.srcDirs = ['src/main/resources', '../shared/src/main/resources']
     }
 }

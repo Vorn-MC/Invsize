@@ -1,5 +1,6 @@
 package dev.invsize.fabric.command;
 
+import dev.invsize.shared.InvSizeCore;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -48,7 +49,7 @@ public final class InvSizeCommand {
 
     private static int get(CommandContext<CommandSourceStack> context, ServerPlayer target) {
         int rows = InventorySizeApi.rows(target);
-        WarningLevel warning = InvSizeFabric.SERVICE.warningFor(rows);
+        WarningLevel warning = InvSizeCore.warning(InvSizeFabric.SERVICE, rows);
         context.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName()
                 + ": " + rows + " rows (" + (rows * 9 + 9) + " slots), warning=" + warning), false);
         return 1;
@@ -107,7 +108,7 @@ public final class InvSizeCommand {
                         + " warnRows=" + config.warnRows()
                         + " loudWarnRows=" + config.loudWarnRows()
                         + " shrinkPolicy=" + config.shrinkPolicy()
-                        + " rules=" + InvSizeFabric.SERVICE.rules().rules().size()), false);
+                        + " rules=" + InvSizeCore.rules(InvSizeFabric.SERVICE).rules().size()), false);
         return 1;
     }
 

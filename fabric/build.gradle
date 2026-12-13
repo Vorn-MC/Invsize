@@ -1,5 +1,6 @@
 plugins {
     id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'org.jetbrains.kotlin.jvm' version '2.0.0'
 }
 
 version = project.mod_version
@@ -18,14 +19,20 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:1.11.0+kotlin.2.0.0"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.0"
 }
 
 sourceSets {
     main {
-        java.srcDir '../common/src/main/java'
         java.srcDir '../shared/src/main/java'
+        kotlin.srcDir '../common/src/main/kotlin'
         resources.srcDir '../shared/src/main/resources'
     }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 processResources {

@@ -8,13 +8,22 @@ unlocked are locked. Growing unlocks slots; it never rebuilds the menu.
 
 | Module | Contents |
 | :--- | :--- |
-| `common/` | Configuration, rule evaluation, row resolution, player state, shrink planning and JSON codecs. No `net.minecraft` or loader imports. |
-| `shared/` | Mixins for `Inventory`, `Slot`, `InventoryMenu`, `AbstractContainerMenu`, `Player` and container screens. Client-side band rendering and shared resources. |
+| `common/` | Kotlin core: configuration, rule evaluation, row resolution, player state, shrink planning and JSON codecs. No `net.minecraft` or loader imports. |
+| `shared/` | Java facade (`InvSizeCore`), mixins for `Inventory`, `Slot`, `InventoryMenu`, `AbstractContainerMenu`, `Player` and container screens. Client-side band rendering and shared resources. |
 | `fabric/` | Fabric bootstrap, networking, commands, expansion item and public API. |
 | `forge/` | Forge bootstrap, networking, commands, expansion item and public API. |
 
 `common/` is compiled into both loader modules. `shared/` is the loader-neutral Minecraft glue.
 Each loader module adds only its bootstrap and API surface.
+
+## Language boundary
+
+The core is Kotlin. Java glue calls it through `dev.invsize.shared.InvSizeCore`, which exposes
+`defaultConfig`, `service`, `rows`, `warning`, `canGrant`, `planShrink`, `readConfig` and
+`writeConfig` without leaking Kotlin companion objects into loader code. Mixins remain Java.
+
+Fabric declares `fabric-language-kotlin` as a dependency. Forge declares `kotlinforforge` 4.11+.
+Neither Kotlin runtime is bundled in the mod jar.
 
 ## Row resolution
 

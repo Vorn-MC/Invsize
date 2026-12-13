@@ -1,16 +1,15 @@
 package dev.invsize.fabric;
 
+import dev.invsize.shared.InvSizeCore;
 import dev.invsize.core.Ids;
 import dev.invsize.core.Mode;
 import dev.invsize.core.PlayerSizeState;
 import dev.invsize.core.PredicateSpec;
 import dev.invsize.core.RuleSet;
 import dev.invsize.core.SizeConfig;
-import dev.invsize.core.SizeConfigJson;
 import dev.invsize.core.SizeRule;
 import dev.invsize.core.SizeService;
 import dev.invsize.core.ShrinkPlan;
-import dev.invsize.core.ShrinkPlanner;
 import dev.invsize.core.ShrinkPolicy;
 import dev.invsize.core.WarningLevel;
 import dev.invsize.shared.Facts;
@@ -55,8 +54,8 @@ public final class InvSizeFabric implements ModInitializer {
     public static final ResourceLocation ROWS_ID = new ResourceLocation(Ids.MOD_ID, "rows");
     public static final ResourceLocation HELLO_ID = new ResourceLocation(Ids.MOD_ID, "hello");
 
-    public static volatile SizeConfig CONFIG = SizeConfig.defaults();
-    public static volatile SizeService SERVICE = new SizeService(CONFIG, RuleSet.empty());
+    public static volatile SizeConfig CONFIG = InvSizeCore.defaultConfig();
+    public static volatile SizeService SERVICE = InvSizeCore.service(CONFIG, InvSizeCore.emptyRules());
     public static ExpansionItem EXPANSION_ITEM;
 
     @Override
@@ -97,10 +96,10 @@ public final class InvSizeFabric implements ModInitializer {
 
     public static void loadConfig() {
         Path path = FabricLoader.getInstance().getConfigDir().resolve("inventorysize.json");
-        SizeConfig config = SizeConfigJson.read(path);
+        SizeConfig config = InvSizeCore.readConfig(path);
         try {
             if (!Files.isRegularFile(path)) {
-                SizeConfigJson.write(path, config);
+                InvSizeCore.writeConfig(path, config);
             }
         } catch (IOException e) {
             LOGGER.warn("could not write default config", e);
@@ -113,14 +112,14 @@ public final class InvSizeFabric implements ModInitializer {
             CONFIG = config.validated();
         } catch (IllegalArgumentException e) {
             LOGGER.error("invalid inventorysize.json, falling back to defaults", e);
-            CONFIG = SizeConfig.defaults();
+            CONFIG = InvSizeCore.defaultConfig();
         }
-        SERVICE = new SizeService(CONFIG, Rules.current);
+        SERVICE = InvSizeCore.service(CONFIG, Rules.current);
         InventoryAccess.configure(CONFIG.maxRows(), CONFIG.showLockedSlots(), CONFIG.allowScrollableGui());
     }
 
     public static void rebuildService() {
-        SERVICE = new SizeService(CONFIG, Rules.current);
+        SERVICE = InvSizeCore.service(CONFIG, Rules.current);
     }
 
     private void registerItem() {
@@ -196,7 +195,7 @@ public final class InvSizeFabric implements ModInitializer {
         state.markVisited(player.level().dimension().location().toString());
         markObtainedItems(player, state);
 
-        int rows = SERVICE.rowsFor(state, new Facts(player, state));
+        int rows = InvSizeCore.rows(SERVICE, state, new Facts(player, state));
         int previous = InventoryAccess.rows(player);
         if (!force && rows == previous) {
             return;
@@ -213,11 +212,11 @@ public final class InvSizeFabric implements ModInitializer {
     }
 
     private static void markObtainedItems(ServerPlayer player, PlayerSizeState state) {
-        if (SERVICE.config().mode() == Mode.FIXED || SERVICE.config().mode() == Mode.GROWTH) {
+        if (InvSizeCore.config(SERVICE).mode() == Mode.FIXED || InvSizeCore.config(SERVICE).mode() == Mode.GROWTH) {
             return;
         }
         Inventory inventory = player.getInventory();
-        for (SizeRule rule : SERVICE.rules().rules()) {
+        for (SizeRule rule : InvSizeCore.rules(SERVICE).rules()) {
             if (rule.when() instanceof PredicateSpec.ItemObtained item) {
                 ResourceLocation location = ResourceLocation.tryParse(item.item());
                 if (location == null) {
@@ -245,7 +244,7 @@ public final class InvSizeFabric implements ModInitializer {
         for (int slot = 0; slot < size; slot++) {
             occupied[slot] = !inventory.items.get(slot).isEmpty();
         }
-        ShrinkPlan plan = ShrinkPlanner.plan(occupied, newSlots);
+        ShrinkPlan plan = InvSizeCore.planShrink(occupied, newSlots);
         if (CONFIG.shrinkPolicy() == ShrinkPolicy.DROP_ONLY) {
             for (int slot = newSlots; slot < size; slot++) {
                 dropSlot(player, inventory, slot);
@@ -277,7 +276,7 @@ public final class InvSizeFabric implements ModInitializer {
     }
 
     private static void report(ServerPlayer player, int rows) {
-        WarningLevel level = SERVICE.warningFor(rows);
+        WarningLevel level = InvSizeCore.warning(SERVICE, rows);
         if (level == WarningLevel.NONE) {
             return;
         }

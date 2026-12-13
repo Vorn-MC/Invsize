@@ -26,3 +26,10 @@ displayTest="MATCH_VERSION"
     versionRange="[1.20.1,1.21)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.invsize]]
+    modId="kotlinforforge"
+    mandatory=true
+    versionRange="[4.11.0,5)"
+    ordering="NONE"
+    side="BOTH"
