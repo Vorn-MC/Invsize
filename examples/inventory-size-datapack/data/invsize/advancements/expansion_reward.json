@@ -1,8 +1,10 @@
 {
   "display": {
-    "icon": { "item": "invsize:inventory_expansion" },
-    "title": "Un sac plus grand",
-    "description": "Le dragon vous récompense de deux emplacements supplémentaires.",
+    "icon": {
+      "item": "invsize:inventory_expansion"
+    },
+    "title": "A Larger Inventory",
+    "description": "The dragon rewards you with two extra inventory rows.",
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true
@@ -11,11 +13,15 @@
     "dragon": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
-        "entity": { "type": "minecraft:ender_dragon" }
+        "entity": {
+          "type": "minecraft:ender_dragon"
+        }
       }
     }
   },
   "rewards": {
-    "loot": [ "invsize:expansion_reward" ]
+    "loot": [
+      "invsize:expansion_reward"
+    ]
   }
 }

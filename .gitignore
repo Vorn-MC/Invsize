@@ -1,6 +1,39 @@
-build/
+# Gradle
 .gradle/
+build/
+out/
+classes/
+
+# Runtime
 run/
+run-*/
+logs/
 *.log
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# IDE
 .idea/
 *.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# OS
+.DS_Store
+
+# Local
+local.properties
+.env
+
+# Agent memory
+.openhands/
+
+# Distribution
+dist/

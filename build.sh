@@ -8,7 +8,7 @@ TARGET="${1:-all}"
 run() {
     local dir="$1"
     shift
-    (cd "$ROOT/$dir" && ./gradlew --no-daemon "$@")
+    "$ROOT/gradlew" -p "$ROOT/$dir" --no-daemon "$@"
 }
 
 case "$TARGET" in

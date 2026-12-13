@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="${mod_license}"
+issueTrackerURL="https://github.com/Vorn-MC/Invsize/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -8,6 +9,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
+logoFile="assets/invsize/icon.png"
+displayURL="https://github.com/Vorn-MC/Invsize"
+displayTest="MATCH_VERSION"
 
 [[dependencies.invsize]]
     modId="forge"

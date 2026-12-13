@@ -4,18 +4,32 @@
   "version": "${version}",
   "name": "Inventory Size",
   "description": "Configurable inventory size: fixed, progression-driven, or earned through loot, trades and purchases.",
-  "authors": ["YoannDev90"],
+  "authors": [
+    "YoannDev90"
+  ],
   "license": "Apache-2.0",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.invsize.fabric.InvSizeFabric"],
-    "client": ["dev.invsize.fabric.InvSizeClient"]
+    "main": [
+      "dev.invsize.fabric.InvSizeFabric"
+    ],
+    "client": [
+      "dev.invsize.fabric.InvSizeClient"
+    ]
   },
-  "mixins": ["invsize.mixins.json"],
+  "mixins": [
+    "invsize.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.15.0",
     "fabric-api": "*",
     "minecraft": "~1.20.1",
     "java": ">=17"
-  }
+  },
+  "contact": {
+    "homepage": "https://github.com/Vorn-MC/Invsize",
+    "sources": "https://github.com/Vorn-MC/Invsize",
+    "issues": "https://github.com/Vorn-MC/Invsize/issues"
+  },
+  "icon": "assets/invsize/icon.png"
 }
