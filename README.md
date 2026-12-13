@@ -193,7 +193,8 @@ InventorySizeApi.setRows(player, 5);
 InventorySizeApi.grantFlag(player, "quest_5");
 InventorySizeApi.revokeFlag(player, "quest_5");
 InventorySizeApi.onRowsChanged((player, oldRows, newRows) -> {
-    // called before a size change is applied; return false to veto it
+    // called before a size change is applied
+    return true; // return false to veto the change
 });
 ```
 
