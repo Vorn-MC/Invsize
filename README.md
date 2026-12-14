@@ -4,6 +4,7 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-3C8527.svg?style=for-the-badge)](#version-support)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/Vorn-MC/Invsize?style=for-the-badge)](https://github.com/Vorn-MC/Invsize/releases)
+[![Build](https://github.com/Vorn-MC/Invsize/actions/workflows/build.yml/badge.svg)](https://github.com/Vorn-MC/Invsize/actions/workflows/build.yml)
 
 **Inventory Size** makes the player inventory configurable. A modpack can set one size for
 everyone, unlock rows through progression, or let players earn extra rows with an expansion
@@ -47,14 +48,15 @@ client whose configuration differs and prints an explicit message.
 1. Install Fabric Loader + Fabric API + Fabric Language Kotlin, or Forge 47.x + KotlinForForge.
 2. Put the matching jar in the `mods/` folder of the client **and** the server.
 3. Start the server once, then start the client.
-4. Check that `config/inventorysize.json` was created.
+4. Check that `config/invsize/config.json` was created.
 
 The mod is required on both sides. A vanilla client is refused at login.
 
 ## Configuration
 
-The configuration file is `config/inventorysize.json`. It is created on first launch with the
-defaults below.
+The configuration file is `config/invsize/config.json`. It is created on first launch with the
+defaults below. Existing installations keep `config/inventorysize.json`; the mod copies that file
+to the new path on first launch and leaves the old file in place.
 
 ```json
 {
@@ -184,7 +186,7 @@ to drive progression from a map or a quest system.
 ### Fabric
 
 ```java
-import dev.invsize.fabric.api.InventorySizeApi;
+import dev.vornmc.invsize.fabric.api.InventorySizeApi;
 
 int rows = InventorySizeApi.rows(player);
 int granted = InventorySizeApi.addRows(player, 1); // saturates at maxRows
@@ -199,7 +201,7 @@ InventorySizeApi.onRowsChanged((player, oldRows, newRows) -> {
 
 ### Forge
 
-The Forge API is the same, under `dev.invsize.forge.api.InventorySizeApi`.
+The Forge API is the same, under `dev.vornmc.invsize.forge.api.InventorySizeApi`.
 
 ## Warnings
 
@@ -231,7 +233,9 @@ runs the loader builds through `gradlew -p`.
 ```
 
 The jars are written to `fabric/build/libs/` and `forge/build/libs/`. The loaders are separate
-Gradle builds; import `fabric/` or `forge/` directly in your IDE.
+Gradle builds; import `fabric/` or `forge/` directly in your IDE. This three-build layout is a
+documented exception to the organisation multi-project convention because the Fabric and Forge
+plugins need different Minecraft toolchains; see [`AGENTS.md`](AGENTS.md).
 
 ## Architecture
 
@@ -242,7 +246,7 @@ fabric/   Java bootstrap, networking, commands, expansion item and API
 forge/    Java bootstrap, networking, commands, expansion item and API
 ```
 
-Loader code calls the Kotlin core through `dev.invsize.shared.InvSizeCore`, a small Java facade.
+Loader code calls the Kotlin core through `dev.vornmc.invsize.shared.InvSizeCore`, a small Java facade.
 Mixins stay in Java. Fabric requires Fabric Language Kotlin; Forge requires KotlinForForge.
 
 The central decision is that the inventory is always allocated at `maxRows`; rows the player has
@@ -255,6 +259,10 @@ for the full design.
 The `common` module has 35 Java JUnit tests covering configuration, rule evaluation, row resolution
 and shrink planning; they exercise the Kotlin core through its Java-compatible API. The Fabric and Forge builds are also started on dedicated 1.20.1 servers,
 and the Fabric client rendering is checked in a real client session.
+
+## Credits
+
+Created by YoannDev90. Maintained by VornMC.
 
 ## License
 

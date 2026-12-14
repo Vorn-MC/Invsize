@@ -18,7 +18,7 @@ Each loader module adds only its bootstrap and API surface.
 
 ## Language boundary
 
-The core is Kotlin. Java glue calls it through `dev.invsize.shared.InvSizeCore`, which exposes
+The core is Kotlin. Java glue calls it through `dev.vornmc.invsize.shared.InvSizeCore`, which exposes
 `defaultConfig`, `service`, `rows`, `warning`, `canGrant`, `planShrink`, `readConfig` and
 `writeConfig` without leaking Kotlin companion objects into loader code. Mixins remain Java.
 
@@ -66,7 +66,7 @@ Slot order stays `hotbar 0-8`, `main 9-35`, `extra 36+`. The hotbar keeps its in
 
 ## Configuration
 
-`config/inventorysize.json` is read on both sides. The client needs `maxRows` before the player
+`config/invsize/config.json` is read on both sides. The client needs `maxRows` before the player
 inventory is created, because the slot count is fixed at that point. A handshake packet compares
 the client and server values and disconnects with an explicit message when they differ.
 
