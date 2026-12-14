@@ -43,6 +43,19 @@ Or with Gradle directly:
 
 CI runs `.github/workflows/build.yml`.
 
+## Build layout exception
+
+`common/`, `fabric/` and `forge/` are separate Gradle builds instead of a root multi-project. The
+Fabric Loom and ForgeGradle plugins need different Minecraft toolchains, and the loader builds wire
+the shared source sets explicitly. Keep `./build.sh` and the `./gradlew -p <module>` commands; do
+not add a root `settings.gradle` unless the unification plan approves the migration.
+
+## Configuration compatibility
+
+The config path is `config/invsize/config.json`. `ConfigPaths.resolve` copies
+`config/inventorysize.json` to the new path once and keeps the old file readable. Do not remove the
+legacy fallback without a major version.
+
 ## Rules
 
 - Keep the client and server configuration contract identical; the server rejects a mismatched client.
